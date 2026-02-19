@@ -82,7 +82,6 @@ button:hover{ transform:scale(1.1); }
   font-size:32px;
   left:40px;
   top:150px;
-  transition:top 0.05s linear;
 }
 
 .obstacle{
@@ -103,14 +102,6 @@ button:hover{ transform:scale(1.1); }
 
 .excuse:active{
   transform:scale(1.1);
-}
-
-#dustbin{
-  margin-top:20px;
-  padding:30px;
-  border-radius:20px;
-  background:#3b3b6d;
-  border:2px dashed #888;
 }
 
 /* ROUND 3 */
@@ -189,7 +180,7 @@ button:hover{ transform:scale(1.1); }
 <!-- ROUND 2 GOAL -->
 <div id="goal2" class="scene">
   <h2>Goal: Throw Away All Excuses</h2>
-  <button onclick="next('goal2','round2')">START</button>
+  <button onclick="startRound2()">START</button>
 </div>
 
 <!-- ROUND 2 -->
@@ -226,17 +217,22 @@ function next(a,b){
   document.getElementById(b).classList.add("active");
 }
 
-/* ROUND 1 */
+/* ROUND 1 FIXED */
 
 let player=document.getElementById("player");
 let area=document.getElementById("gameArea");
 let obstacles=[];
-let interval;
+let spawnInterval;
+let moveInterval;
+let round1Timeout;
 
 function startRound1(){
   next("goal1","round1");
+
   obstacles=[];
-  interval=setInterval(()=>{
+  player.style.top="150px";
+
+  spawnInterval=setInterval(()=>{
     let o=document.createElement("div");
     o.className="obstacle";
     o.innerText=["📱","🧁","🛏️","🐶"][Math.floor(Math.random()*4)];
@@ -246,12 +242,20 @@ function startRound1(){
     obstacles.push(o);
   },800);
 
-  setInterval(moveObstacles,20);
+  moveInterval=setInterval(moveObstacles,20);
 
-  setTimeout(()=>{
-    clearInterval(interval);
+  round1Timeout=setTimeout(()=>{
+    endRound1();
     next("round1","goal2");
   },30000);
+}
+
+function endRound1(){
+  clearInterval(spawnInterval);
+  clearInterval(moveInterval);
+  clearTimeout(round1Timeout);
+  obstacles.forEach(o=>o.remove());
+  obstacles=[];
 }
 
 function moveObstacles(){
@@ -263,6 +267,7 @@ function moveObstacles(){
     }
     if(Math.abs(o.offsetLeft-player.offsetLeft)<30 &&
        Math.abs(o.offsetTop-player.offsetTop)<30){
+         endRound1();
          alert("You got distracted 😭 One hit and you're gone!");
          location.reload();
     }
@@ -280,13 +285,13 @@ area.addEventListener("touchmove",(e)=>{
 let excuseTexts=["Not my fault","Timing issue","You seemed fine","It wasn’t serious"];
 let exDiv=document.getElementById("excuses");
 
-function createExcuses(){
+function startRound2(){
+  next("goal2","round2");
   exDiv.innerHTML="";
   excuseTexts.forEach(text=>{
     let d=document.createElement("div");
     d.className="excuse";
     d.innerText=text;
-
     let hold;
     d.onmousedown=d.ontouchstart=()=>{
       hold=setTimeout(()=>{
@@ -296,11 +301,9 @@ function createExcuses(){
       },1200);
     };
     d.onmouseup=d.ontouchend=()=>clearTimeout(hold);
-
     exDiv.appendChild(d);
   });
 }
-createExcuses();
 
 /* ROUND 3 */
 
@@ -341,3 +344,4 @@ document.getElementById("noBtn").onclick=()=>{
 
 </body>
 </html>
+
