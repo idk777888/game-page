@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission: Apologize</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+html, body{
+  margin:0;
+  padding:0;
+  height:100%;
+  background:#0f0f1a;
+  font-family:Trebuchet MS, sans-serif;
+  color:white;
+  overflow:hidden;
+}
+
+/* Animated Background */
+body::before{
+  content:"";
+  position:fixed;
+  width:200%;
+  height:200%;
+  background:
+    radial-gradient(circle at 20% 30%, #1a1a40 0%, transparent 40%),
+    radial-gradient(circle at 70% 60%, #2a1a40 0%, transparent 40%),
+    radial-gradient(circle at 50% 90%, #1a4035 0%, transparent 40%);
+  animation: moveBg 20s linear infinite;
+  z-index:-1;
+}
+
+@keyframes moveBg{
+  0%{ transform:translate(0,0); }
+  50%{ transform:translate(-10%, -10%); }
+  100%{ transform:translate(0,0); }
+}
+
+.scene{
+  position:absolute;
+  width:100%;
+  height:100%;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+}
+
+.active{ display:flex; }
+
+button{
+  padding:15px 30px;
+  border:none;
+  border-radius:30px;
+  font-size:18px;
+  cursor:pointer;
+  margin-top:20px;
+  background:#845ec2;
+  color:white;
+  transition:0.2s;
+}
+
+button:hover{ transform:scale(1.1); }
+
+/* ROUND 1 */
+#gameArea{
+  width:90%;
+  max-width:700px;
+  height:350px;
+  background:#12122a;
+  border-radius:20px;
+  position:relative;
+  overflow:hidden;
+  margin-top:20px;
+}
+
+#player{
+  position:absolute;
+  font-size:32px;
+  left:40px;
+  top:150px;
+  transition:top 0.05s linear;
+}
+
+.obstacle{
+  position:absolute;
+  font-size:28px;
+}
+
+/* ROUND 2 */
+.excuse{
+  padding:15px 25px;
+  background:#2c2c54;
+  border-radius:20px;
+  margin:10px;
+  cursor:pointer;
+  user-select:none;
+  transition:0.2s;
+}
+
+.excuse:active{
+  transform:scale(1.1);
+}
+
+#dustbin{
+  margin-top:20px;
+  padding:30px;
+  border-radius:20px;
+  background:#3b3b6d;
+  border:2px dashed #888;
+}
+
+/* ROUND 3 */
+.barBox{
+  width:300px;
+  height:25px;
+  background:#333;
+  border-radius:20px;
+  overflow:hidden;
+  margin:15px;
+}
+
+.bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#ff6ec7,#845ec2);
+}
+
+#trainArea{
+  width:90%;
+  max-width:500px;
+  height:250px;
+  background:#141428;
+  border-radius:20px;
+  position:relative;
+  overflow:hidden;
+}
+
+.orb{
+  position:absolute;
+  font-size:28px;
+  cursor:pointer;
+  animation:pop 0.8s linear;
+}
+
+@keyframes pop{
+  from{ transform:scale(0.5); opacity:0.5; }
+  to{ transform:scale(1); opacity:1; }
+}
+
+.badge{
+  margin-top:20px;
+  font-size:26px;
+  animation:glow 1.5s infinite alternate;
+}
+
+@keyframes glow{
+  from{ text-shadow:0 0 10px #ff6ec7; }
+  to{ text-shadow:0 0 25px #845ec2; }
+}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="title" class="scene active">
+  <h1>MISSION</h1>
+  <h2>Apologize to Shanvi Mam</h2>
+  <button onclick="next('title','goal1')">BEGIN</button>
+</div>
+
+<!-- ROUND 1 GOAL -->
+<div id="goal1" class="scene">
+  <h2>Goal: Avoid distractions and apologize</h2>
+  <button onclick="startRound1()">START</button>
+</div>
+
+<!-- ROUND 1 -->
+<div id="round1" class="scene">
+  <h3>Avoid distractions!</h3>
+  <div id="gameArea">
+    <div id="player">🏃</div>
+  </div>
+</div>
+
+<!-- ROUND 2 GOAL -->
+<div id="goal2" class="scene">
+  <h2>Goal: Throw Away All Excuses</h2>
+  <button onclick="next('goal2','round2')">START</button>
+</div>
+
+<!-- ROUND 2 -->
+<div id="round2" class="scene">
+  <h3>Hold an excuse for 1.2s to destroy it</h3>
+  <div id="excuses"></div>
+</div>
+
+<!-- ROUND 3 GOAL -->
+<div id="goal3" class="scene">
+  <h2>Goal: Build confidence to apologize</h2>
+  <button onclick="next('goal3','round3')">START</button>
+</div>
+
+<!-- ROUND 3 -->
+<div id="round3" class="scene">
+  <h3>Tap sparkles to grow confidence</h3>
+  <div class="barBox"><div id="progressBar" class="bar"></div></div>
+  <div id="trainArea"></div>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="scene">
+  <h2>i am reallly sorryyyy shanvi mam,<br>pleaseeee forgive me 🥺</h2>
+  <button id="yesBtn">YES</button>
+  <button id="noBtn" style="background:#e63946;">NO</button>
+  <p id="finalText"></p>
+  <div id="badgeArea"></div>
+</div>
+
+<script>
+function next(a,b){
+  document.getElementById(a).classList.remove("active");
+  document.getElementById(b).classList.add("active");
+}
+
+/* ROUND 1 */
+
+let player=document.getElementById("player");
+let area=document.getElementById("gameArea");
+let obstacles=[];
+let interval;
+
+function startRound1(){
+  next("goal1","round1");
+  obstacles=[];
+  interval=setInterval(()=>{
+    let o=document.createElement("div");
+    o.className="obstacle";
+    o.innerText=["📱","🧁","🛏️","🐶"][Math.floor(Math.random()*4)];
+    o.style.left="100%";
+    o.style.top=Math.random()*300+"px";
+    area.appendChild(o);
+    obstacles.push(o);
+  },800);
+
+  setInterval(moveObstacles,20);
+
+  setTimeout(()=>{
+    clearInterval(interval);
+    next("round1","goal2");
+  },30000);
+}
+
+function moveObstacles(){
+  obstacles.forEach((o,i)=>{
+    o.style.left=o.offsetLeft-6+"px";
+    if(o.offsetLeft<0){
+      o.remove();
+      obstacles.splice(i,1);
+    }
+    if(Math.abs(o.offsetLeft-player.offsetLeft)<30 &&
+       Math.abs(o.offsetTop-player.offsetTop)<30){
+         alert("You got distracted 😭 One hit and you're gone!");
+         location.reload();
+    }
+  });
+}
+
+area.addEventListener("touchmove",(e)=>{
+  let rect=area.getBoundingClientRect();
+  let y=e.touches[0].clientY-rect.top;
+  player.style.top=y+"px";
+},{passive:true});
+
+/* ROUND 2 */
+
+let excuseTexts=["Not my fault","Timing issue","You seemed fine","It wasn’t serious"];
+let exDiv=document.getElementById("excuses");
+
+function createExcuses(){
+  exDiv.innerHTML="";
+  excuseTexts.forEach(text=>{
+    let d=document.createElement("div");
+    d.className="excuse";
+    d.innerText=text;
+
+    let hold;
+    d.onmousedown=d.ontouchstart=()=>{
+      hold=setTimeout(()=>{
+        d.remove();
+        if(exDiv.children.length===0)
+          next("round2","goal3");
+      },1200);
+    };
+    d.onmouseup=d.ontouchend=()=>clearTimeout(hold);
+
+    exDiv.appendChild(d);
+  });
+}
+createExcuses();
+
+/* ROUND 3 */
+
+let train=document.getElementById("trainArea");
+let progress=0;
+
+function spawnOrb(){
+  let orb=document.createElement("div");
+  orb.className="orb";
+  orb.innerText="✨";
+  orb.style.left=Math.random()*450+"px";
+  orb.style.top=Math.random()*200+"px";
+  orb.onclick=()=>{
+    progress+=10;
+    if(progress>100)progress=100;
+    document.getElementById("progressBar").style.width=progress+"%";
+    orb.remove();
+    if(progress>=100)
+      next("round3","final");
+  };
+  train.appendChild(orb);
+  setTimeout(()=>orb.remove(),800);
+}
+setInterval(spawnOrb,700);
+
+/* FINAL */
+
+document.getElementById("yesBtn").onclick=()=>{
+  confetti({particleCount:200,spread:120});
+  document.getElementById("finalText").innerText="yayyyyy thankuuuuuuu 💖";
+  document.getElementById("badgeArea").innerHTML="<div class='badge'>🏅 Apology Achieved</div>";
+};
+
+document.getElementById("noBtn").onclick=()=>{
+  alert("nonono try againnnnnn 😭");
+};
+</script>
+
+</body>
+</html>
