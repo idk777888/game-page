@@ -332,10 +332,20 @@ setInterval(spawnOrb,700);
 /* FINAL */
 
 document.getElementById("yesBtn").onclick=()=>{
-  confetti({particleCount:200,spread:120});
-  document.getElementById("finalText").innerText="yayyyyy thankuuuuuuu 💖";
-  document.getElementById("badgeArea").innerHTML="<div class='badge'>🏅 Apology Achieved</div>";
+  // disable buttons so it feels final
+  document.getElementById("yesBtn").disabled = true;
+  document.getElementById("noBtn").disabled = true;
+
+  // confetti explosion first
+  confetti({particleCount:250,spread:130});
+
+  // delay text reveal for dramatic effect
+  setTimeout(()=>{
+    document.getElementById("finalText").innerText="yayyyyy thankuuuuuuu 💖";
+    document.getElementById("badgeArea").innerHTML="<div class='badge'>🏅 Apology Achieved</div>";
+  }, 1200); // 1.2 second dramatic pause
 };
+
 
 document.getElementById("noBtn").onclick=()=>{
   alert("nonono try againnnnnn 😭");
